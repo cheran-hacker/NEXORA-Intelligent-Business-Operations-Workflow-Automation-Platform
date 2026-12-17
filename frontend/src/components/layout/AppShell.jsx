@@ -1,0 +1,94 @@
+import { Activity, Bell, Building2, Command, ContactRound, FolderKanban, GitBranch, ListChecks, LogOut, Network, Search, Settings2, ShieldCheck, Workflow, ClipboardCheck, Orbit, BarChart3, Sparkles } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { useSessionStore } from "../../state/sessionStore.js";
+
+const navigation = [
+  { to: "/workspace", label: "Overview", permission: null, icon: Command },
+  { to: "/organization", label: "Organization profile", permission: "organization:read", icon: Building2 },
+  { to: "/departments", label: "Departments", permission: "departments:read", icon: Building2 },
+  { to: "/people", label: "People", permission: "members:read", icon: ContactRound },
+  { to: "/roles", label: "Roles & permissions", permission: "roles:manage", icon: ShieldCheck },
+  { to: "/projects", label: "Projects", permission: "projects:read", icon: FolderKanban },
+  { to: "/tasks", label: "Tasks", permission: "tasks:read", icon: ListChecks },
+  { to: "/workflows", label: "Workflows", permission: "workflows:read", icon: GitBranch },
+  { to: "/approvals", label: "Approvals", permission: "approvals:read", icon: ClipboardCheck },
+  { to: "/automations", label: "Automations", permission: "automations:manage", icon: Workflow },
+  { to: "/intelligence", label: "Intelligence", permission: "intelligence:read", icon: Activity },
+  { to: "/process-mining", label: "Process mining", permission: "intelligence:read", icon: GitBranch },
+  { to: "/dependency-graph", label: "Dependency graph", permission: "intelligence:read", icon: Network },
+  { to: "/digital-twin", label: "Workflow twin", permission: "intelligence:read", icon: Orbit },
+  { to: "/reports", label: "Reports & analytics", permission: "intelligence:read", icon: BarChart3 },
+  { to: "/assistant", label: "Business assistant", permission: "intelligence:read", icon: Sparkles },
+  { to: "/notifications", label: "Notifications", permission: "notifications:read", icon: Bell },
+  { to: "/settings", label: "Profile & settings", permission: null, icon: Settings2 },
+];
+
+export function AppShell({ title, children }) {
+  const location = useLocation();
+  const user = useSessionStore((state) => state.user);
+  const organizations = useSessionStore((state) => state.organizations);
+  const organizationId = useSessionStore((state) => state.activeOrganizationId);
+  const setActiveOrganization = useSessionStore((state) => state.setActiveOrganization);
+  const logout = useSessionStore((state) => state.logout);
+  const organization = organizations.find((item) => item.id === organizationId);
+  const permissions = organization?.permissions || [];
+  const visibleNavigation = navigation.filter((item) => !item.permission || permissions.includes(item.permission));
+  const active = visibleNavigation.find((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
+
+  return (
+    <div className="workspace-frame">
+      <aside className="workspace-sidebar">
+        <Link className="brand-lockup workspace-brand" to="/">
+          <span className="brand-mark"><Command size={16} /></span><span>NEXORA<span className="brand-period">.</span></span>
+        </Link>
+        <div className="org-switcher" aria-label="Organization">
+          <span className="org-avatar">{organization?.name?.slice(0, 1) || "N"}</span>
+          {organizations.length > 1 ? (
+            <select aria-label="Active organization" value={organizationId || ""} onChange={(event) => setActiveOrganization(event.target.value)}>
+              {organizations.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+            </select>
+          ) : <span><strong>{organization?.name || "Workspace"}</strong><small>{organization?.type === "college" ? "Educational institution" : "Company"}</small></span>}
+          <Settings2 size={15} />
+        </div>
+        <div className="sidebar-label">WORKSPACE</div>
+        {visibleNavigation.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link className={`sidebar-link ${active?.to === item.to ? "active" : ""}`} to={item.to} key={item.to}>
+              {active?.to === item.to ? <span className="nav-indicator" /> : <Icon size={15} />}{item.label}
+            </Link>
+          );
+        })}
+        <div className="sidebar-section-note">Operational signals appear as your organization records real work.</div>
+        <div className="sidebar-bottom">
+          <div className="sidebar-user">
+            <span className="user-avatar">{user?.displayName?.slice(0, 1) || "N"}</span>
+            <span><strong>{user?.displayName}</strong><small>{user?.email}</small></span>
+            <button type="button" className="icon-button logout-button" aria-label="Sign out" onClick={() => void logout()}><LogOut size={14} /></button>
+          </div>
+        </div>
+      </aside>
+
+      <main className="workspace-main">
+        <header className="workspace-topbar">
+          <div className="breadcrumbs">{organization?.name || "Workspace"} <span>/</span> {title}</div>
+          <div className="topbar-actions">
+            <button type="button" className="search-trigger" aria-label="Search (not available yet)" disabled><Search size={15} /><span>Search</span><kbd>⌘ K</kbd></button>
+            {permissions.includes("notifications:read") && <Link className="icon-button" aria-label="Notifications" to="/notifications"><Bell size={17} /></Link>}
+            <span className="user-avatar topbar-avatar">{user?.displayName?.slice(0, 1) || "N"}</span>
+          </div>
+        </header>
+        <section className="workspace-content">
+          {children}
+          <footer className="workspace-footer"><span>NEXORA</span><span>Operational intelligence, grounded in your data.</span></footer>
+        </section>
+        <nav className="mobile-workspace-nav" aria-label="Workspace navigation">
+          {visibleNavigation.map((item) => {
+            const Icon = item.icon;
+            return <Link key={item.to} className={active?.to === item.to ? "active" : ""} to={item.to}><Icon size={17} /><span>{item.label}</span></Link>;
+          })}
+        </nav>
+      </main>
+    </div>
+  );
+}
