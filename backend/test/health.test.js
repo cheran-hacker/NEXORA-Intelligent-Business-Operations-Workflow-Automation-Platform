@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../src/app.js";
+import { authenticate } from "../src/middleware/authenticate.js";
+import { tenantContext } from "../src/middleware/tenantContext.js";
+import { createApplicationServices } from "../src/modules/runtime.js";
 
 const config = {
   corsOrigins: ["http://localhost:5173"],
@@ -64,5 +67,19 @@ test("unsafe requests with cookies require an allowed origin", async () => {
     assert.equal(response.status, 403);
     assert.equal((await response.json()).error.code, "ORIGIN_REJECTED");
   });
+});
+
+test("runtime services expose Session, User, Membership, Organization, and Invitation models", () => {
+  const services = createApplicationServices();
+  assert.ok(services.models.Session);
+  assert.ok(services.models.User);
+  assert.ok(services.models.Membership);
+  assert.ok(services.models.Organization);
+  assert.ok(services.models.Invitation);
+});
+
+test("authenticate and tenantContext fail fast when required models are missing", () => {
+  assert.throws(() => authenticate({ secret: "x".repeat(32), UserModel: {}, SessionModel: undefined }), /SessionModel/);
+  assert.throws(() => tenantContext({ MembershipModel: undefined }), /MembershipModel/);
 });
 

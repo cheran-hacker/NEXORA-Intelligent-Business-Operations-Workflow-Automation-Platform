@@ -92,4 +92,37 @@ describe("project and task screens", () => {
     expect(screen.getByText("todo → in progress")).toBeInTheDocument();
     expect(taskApi.get).toHaveBeenCalledWith("org-a", "task-a", { page: 1, limit: 20 });
   });
+
+  it("links a prerequisite task in TaskDetailsPage", async () => {
+    taskApi.list.mockResolvedValue({
+      items: [
+        { _id: "task-a", title: "Review applications" },
+        { _id: "task-prereq", title: "Verify transcripts" },
+      ],
+    });
+    taskApi.get.mockResolvedValue({
+      task: {
+        _id: "task-a",
+        title: "Review applications",
+        description: "Check submitted records",
+        status: "in_progress",
+        priority: "medium",
+        dueDate: null,
+        completedAt: null,
+        dependsOnTaskIds: [],
+        projectId: { name: "Admissions Upgrade" },
+        departmentId: { name: "Admissions" },
+        assignedToMembershipId: { userId: { displayName: "Faculty Member" } },
+      },
+      history: { items: [], pagination: { page: 1, limit: 20, total: 0, pages: 1 } },
+    });
+    taskApi.update.mockResolvedValue({ _id: "task-a", dependsOnTaskIds: ["task-prereq"] });
+
+    render(<MemoryRouter initialEntries={["/tasks/task-a"]}><Routes><Route path="/tasks/:taskId" element={<TaskDetailsPage />} /></Routes></MemoryRouter>);
+    const select = await screen.findByLabelText(/add prerequisite task/i);
+    fireEvent.change(select, { target: { value: "task-prereq" } });
+    fireEvent.click(screen.getByRole("button", { name: /^link$/i }));
+
+    await waitFor(() => expect(taskApi.update).toHaveBeenCalledWith("org-a", "task-a", { dependsOnTaskIds: ["task-prereq"] }));
+  });
 });

@@ -12,7 +12,7 @@ const STATUSES = ["todo", "in_progress", "blocked", "done"];
 function displayDate(value) {
   return value ? new Date(value).toLocaleString() : "—";
 }
-
+ 
 function historyValue(value) {
   if (value == null || value === "") return "—";
   if (typeof value === "object" && value.displayName) return value.displayName;
@@ -28,6 +28,8 @@ export function TaskDetailsPage() {
   const canManage = permissions.includes("projects:manage");
   const canUpdate = permissions.includes("tasks:manage");
   const [detail, setDetail] = useState(null);
+  const [candidateTasks, setCandidateTasks] = useState([]);
+  const [selectedDepId, setSelectedDepId] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -48,6 +50,33 @@ export function TaskDetailsPage() {
   }, [organizationId, taskId, page]);
 
   useEffect(() => { void load(); }, [load, reloadKey]);
+
+  useEffect(() => {
+    let active = true;
+    if (!organizationId || !canManage || typeof taskApi.list !== "function") return;
+    taskApi.list(organizationId, { limit: 50 })
+      .then((res) => {
+        if (active) setCandidateTasks((res?.items || []).filter((item) => item._id !== taskId));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [organizationId, canManage, taskId]);
+
+  async function updateDependencies(nextIds) {
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      await taskApi.update(organizationId, taskId, { dependsOnTaskIds: nextIds });
+      setSuccess("Task dependencies updated.");
+      setSelectedDepId("");
+      await load();
+    } catch (requestError) {
+      setError(getApiError(requestError));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function updateStatus(status) {
     setSaving(true);
@@ -95,7 +124,29 @@ export function TaskDetailsPage() {
                 <div><dt>Priority</dt><dd><span className={`priority-pill ${detail.task.priority}`}>{detail.task.priority}</span></dd></div>
                 <div><dt>Due date</dt><dd>{displayDate(detail.task.dueDate)}</dd></div>
                 <div><dt>Completed</dt><dd>{displayDate(detail.task.completedAt)}</dd></div>
+                <div><dt>Prerequisites</dt><dd>{detail.task.dependsOnTaskIds?.length ? `${detail.task.dependsOnTaskIds.length} linked task(s)` : "None"}</dd></div>
               </dl>
+              {canManage && candidateTasks.length > 0 && (
+                <div className="task-status-control">
+                  <label className="field-label" htmlFor="detail-task-dependency">Add prerequisite task</label>
+                  <div className="d-flex gap-2">
+                    <select id="detail-task-dependency" disabled={saving} value={selectedDepId} onChange={(e) => setSelectedDepId(e.target.value)}>
+                      <option value="">Choose a task…</option>
+                      {candidateTasks
+                        .filter((c) => !(detail.task.dependsOnTaskIds || []).map(String).includes(String(c._id)))
+                        .map((c) => <option key={c._id} value={c._id}>{c.title}</option>)}
+                    </select>
+                    <button
+                      type="button"
+                      className="button button-outline"
+                      disabled={saving || !selectedDepId}
+                      onClick={() => void updateDependencies([...(detail.task.dependsOnTaskIds || []).map(String), selectedDepId])}
+                    >
+                      Link
+                    </button>
+                  </div>
+                </div>
+              )}
               {canUpdate && <div className="task-status-control"><label className="field-label" htmlFor="detail-task-status">Update status</label><select id="detail-task-status" disabled={saving} value={detail.task.status} onChange={(event) => void updateStatus(event.target.value)}>{STATUSES.map((status) => <option key={status} value={status}>{status.replace("_", " ")}</option>)}</select></div>}
               {canManage && <button className="button button-outline danger-action" type="button" disabled={saving} onClick={() => void archive()}><Trash2 size={14} />Archive task</button>}
               {error && <p className="form-error" role="alert">{error}</p>}

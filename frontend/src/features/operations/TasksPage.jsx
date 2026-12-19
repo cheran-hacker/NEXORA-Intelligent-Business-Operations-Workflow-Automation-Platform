@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CirclePlus, ListChecks, LoaderCircle, Search, Trash2 } from "lucide-react";
+import { CirclePlus, Kanban, List, ListChecks, LoaderCircle, Search, Trash2 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../../components/layout/AppShell.jsx";
 import { getApiError } from "../../api/client.js";
@@ -38,6 +38,7 @@ export function TasksPage() {
   const [loadError, setLoadError] = useState("");
   const [success, setSuccess] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [viewMode, setViewMode] = useState("list");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -120,7 +121,16 @@ export function TasksPage() {
   }
 
   return <AppShell title="Tasks">
-    <div className="workspace-title-row"><div><div className="eyebrow section-eyebrow">WORK TRACKING</div><h1>Tasks</h1></div><span className="workspace-status">{pagination?.total ?? tasks.length} TASKS</span></div>
+    <div className="workspace-title-row">
+      <div><div className="eyebrow section-eyebrow">WORK TRACKING</div><h1>Tasks</h1></div>
+      <div className="d-flex align-items-center gap-2 flex-wrap">
+        <div className="db-view-toggle" role="group" aria-label="Task view mode">
+          <button type="button" aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}><List size={14} /> List</button>
+          <button type="button" aria-pressed={viewMode === "board"} onClick={() => setViewMode("board")}><Kanban size={14} /> Board</button>
+        </div>
+        <span className="workspace-status">{pagination?.total ?? tasks.length} TASKS</span>
+      </div>
+    </div>
     <p className="module-intro">Track assignments, priorities and due dates. Members see only tasks assigned to them; managers see authorized department work.</p>
     <section className="operation-panel">
       {canCreate && <form className="operation-form" onSubmit={submit}>
@@ -147,7 +157,41 @@ export function TasksPage() {
       {error && !canCreate && <p className="form-error" role="alert">{error}</p>}
       {loading ? <div className="table-state" role="status"><LoaderCircle className="spin" size={18} /> Loading tasks…</div>
         : loadError ? <div className="table-state error-state" role="alert">{loadError}<button className="button button-outline" type="button" onClick={() => setReloadKey((key) => key + 1)}>Try again</button></div>
-          : <div className="table-scroll"><table className="data-table"><thead><tr><th>Task</th><th>Project</th><th>Department</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th><th>History</th>{canCreate && <th>Actions</th>}</tr></thead><tbody>
+          : viewMode === "board" ? (
+            tasks.length === 0 ? (
+              <div className="table-state"><ListChecks size={21} /><strong>{search || projectFilter || statusFilter || priorityFilter ? "No tasks match these filters." : "No assigned tasks yet."}</strong><span>Tasks will appear when work is recorded in your authorized scope.</span></div>
+            ) : (
+              <div className="db-kanban-grid">
+                {STATUSES.map((colStatus) => {
+                  const colTasks = tasks.filter((t) => t.status === colStatus);
+                  return (
+                    <div className="db-kanban-col" key={colStatus}>
+                      <div className="db-kanban-col-head">
+                        <span>{colStatus.replace("_", " ")}</span>
+                        <span>{colTasks.length}</span>
+                      </div>
+                      {colTasks.map((task) => (
+                        <article className="db-kanban-card" key={task._id}>
+                          <div className="d-flex justify-content-between align-items-center gap-2">
+                            <span className={`priority-pill ${task.priority}`}>{task.priority}</span>
+                            <small>{displayDate(task.dueDate)}</small>
+                          </div>
+                          <strong>{task.title}</strong>
+                          <small>{task.projectId?.name || "—"} · {task.assignedToMembershipId?.userId?.displayName || "Unassigned"}</small>
+                          <div className="d-flex justify-content-between align-items-center gap-2 mt-1">
+                            <select aria-label={`Status for ${task.title}`} value={task.status} onChange={(event) => void updateStatus(task, event.target.value)} style={{ fontSize: "0.75rem", padding: "0.2rem 0.4rem", borderRadius: 7 }}>
+                              {STATUSES.map((value) => <option key={value} value={value}>{value.replace("_", " ")}</option>)}
+                            </select>
+                            <Link className="back-link mt-0" to={`/tasks/${task._id}`}>Details</Link>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            )
+          ) : <div className="table-scroll"><table className="data-table"><thead><tr><th>Task</th><th>Project</th><th>Department</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th><th>History</th>{canCreate && <th>Actions</th>}</tr></thead><tbody>
             {tasks.map((task) => <tr key={task._id}>
               <td><strong>{task.title}</strong><small>{task.description || "No description"}</small></td>
               <td>{task.projectId?.name || "—"}</td><td>{task.departmentId?.name || "—"}</td>

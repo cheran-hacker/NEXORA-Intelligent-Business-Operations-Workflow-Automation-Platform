@@ -4,11 +4,14 @@ import { DecisionSimulation } from "../models/DecisionSimulation.js";
 import { AutomationLog } from "../models/AutomationLog.js";
 import { AutomationRule } from "../models/AutomationRule.js";
 import { Department } from "../models/Department.js";
+import { Invitation } from "../models/Invitation.js";
 import { Membership } from "../models/Membership.js";
 import { Notification } from "../models/Notification.js";
+import { Organization } from "../models/Organization.js";
 import { Project } from "../models/Project.js";
 import { Role } from "../models/Role.js";
 import { SchedulerLock } from "../models/SchedulerLock.js";
+import { Session } from "../models/Session.js";
 import { Task } from "../models/Task.js";
 import { TaskHistory } from "../models/TaskHistory.js";
 import { User } from "../models/User.js";
@@ -32,11 +35,14 @@ export function createApplicationServices() {
     AutomationRule,
     Department,
     DecisionSimulation,
+    Invitation,
     Membership,
     Notification,
+    Organization,
     Project,
     Role,
     SchedulerLock,
+    Session,
     Task,
     TaskHistory,
     User,

@@ -5,6 +5,9 @@ export const ACCESS_COOKIE = "nexora_access";
 export const REFRESH_COOKIE = "nexora_refresh";
 
 export function authenticate({ secret, UserModel, SessionModel }) {
+  if (!UserModel || !SessionModel) {
+    throw new Error("authenticate middleware requires valid UserModel and SessionModel.");
+  }
   return async (req, _res, next) => {
     try {
       const token = req.cookies?.[ACCESS_COOKIE];

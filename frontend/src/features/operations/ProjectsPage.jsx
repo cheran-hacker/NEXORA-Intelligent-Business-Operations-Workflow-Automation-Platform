@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CirclePlus, FolderKanban, LoaderCircle, Pencil, Search, Trash2 } from "lucide-react";
+import { CirclePlus, FolderKanban, LayoutGrid, List, LoaderCircle, Pencil, Search, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../../components/layout/AppShell.jsx";
 import { getApiError } from "../../api/client.js";
@@ -34,6 +34,7 @@ export function ProjectsPage() {
   const [loadError, setLoadError] = useState("");
   const [success, setSuccess] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [viewMode, setViewMode] = useState("table");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,7 +115,16 @@ export function ProjectsPage() {
   }
 
   return <AppShell title="Projects">
-    <div className="workspace-title-row"><div><div className="eyebrow section-eyebrow">PROJECT DELIVERY</div><h1>Projects</h1></div><span className="workspace-status">{pagination?.total ?? projects.length} PROJECTS</span></div>
+    <div className="workspace-title-row">
+      <div><div className="eyebrow section-eyebrow">PROJECT DELIVERY</div><h1>Projects</h1></div>
+      <div className="d-flex align-items-center gap-2 flex-wrap">
+        <div className="db-view-toggle" role="group" aria-label="Project view mode">
+          <button type="button" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")}><List size={14} /> Table</button>
+          <button type="button" aria-pressed={viewMode === "cards"} onClick={() => setViewMode("cards")}><LayoutGrid size={14} /> Cards</button>
+        </div>
+        <span className="workspace-status">{pagination?.total ?? projects.length} PROJECTS</span>
+      </div>
+    </div>
     <p className="module-intro">Track work by department. Project visibility and management follow your organization role and department scope.</p>
     <section className="operation-panel">
       {canManage && <form className="operation-form" onSubmit={submit}>
@@ -134,7 +144,36 @@ export function ProjectsPage() {
       <form className="operation-search" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput.trim()); }}><label className="visually-hidden" htmlFor="project-search">Search projects</label><Search size={16} /><input id="project-search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} placeholder="Search projects" /><select aria-label="Filter project status" value={status} onChange={(event) => { setPage(1); setStatus(event.target.value); }}><option value="">All statuses</option>{STATUSES.map((value) => <option key={value} value={value}>{value.replace("_", " ")}</option>)}</select><button className="button button-outline" type="submit">Search</button></form>
       {loading ? <div className="table-state" role="status"><LoaderCircle className="spin" size={18} /> Loading projects…</div>
         : loadError ? <div className="table-state error-state" role="alert">{loadError}<button className="button button-outline" type="button" onClick={() => setReloadKey((key) => key + 1)}>Try again</button></div>
-          : <div className="table-scroll"><table className="data-table"><thead><tr><th>Project</th><th>Department</th><th>Status</th><th>Start</th><th>Due</th><th>Updated</th><th>Tasks</th>{canManage && <th>Actions</th>}</tr></thead><tbody>
+          : viewMode === "cards" ? (
+            projects.length === 0 ? (
+              <div className="table-state"><FolderKanban size={21} /><strong>{search || status ? "No projects match these filters." : "No projects in your scope yet."}</strong><span>Projects appear here once they are created for a department.</span></div>
+            ) : (
+              <div className="db-cards-grid">
+                {projects.map((project) => (
+                  <article className="db-entity-card" key={project._id}>
+                    <div className="db-entity-card-head">
+                      <h3>{project.name}</h3>
+                      <span className={`status-pill ${project.status}`}>{project.status.replace("_", " ")}</span>
+                    </div>
+                    <p>{project.description || "No description"}</p>
+                    <div className="db-entity-card-meta">
+                      <span>Dept: {project.departmentId?.name || "—"}</span>
+                      <span>Due: {displayDate(project.dueDate)}</span>
+                    </div>
+                    <div className="db-entity-card-foot">
+                      <Link className="back-link mt-0" to={`/tasks?projectId=${project._id}`}>View tasks</Link>
+                      {canManage && (
+                        <div className="table-actions">
+                          <button className="icon-button" aria-label={`Edit ${project.name}`} type="button" onClick={() => edit(project)}><Pencil size={14} /></button>
+                          <button className="icon-button danger-action" aria-label={`Archive ${project.name}`} type="button" onClick={() => void archive(project)}><Trash2 size={14} /></button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )
+          ) : <div className="table-scroll"><table className="data-table"><thead><tr><th>Project</th><th>Department</th><th>Status</th><th>Start</th><th>Due</th><th>Updated</th><th>Tasks</th>{canManage && <th>Actions</th>}</tr></thead><tbody>
             {projects.map((project) => <tr key={project._id}>
               <td><strong>{project.name}</strong><small>{project.description || "No description"}</small></td>
               <td>{project.departmentId?.name || "—"}</td>

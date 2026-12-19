@@ -3,6 +3,9 @@ import { HttpError } from "./errors.js";
 import { effectivePermissions } from "../modules/auth/permissions.js";
 
 export function tenantContext({ MembershipModel }) {
+  if (!MembershipModel) {
+    throw new Error("tenantContext middleware requires a valid MembershipModel.");
+  }
   return async (req, _res, next) => {
     try {
       const organizationId = req.get("X-Organization-Id");

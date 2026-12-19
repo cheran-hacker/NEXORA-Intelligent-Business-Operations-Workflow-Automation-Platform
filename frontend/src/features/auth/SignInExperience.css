@@ -1,0 +1,322 @@
+.signin-split-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(380px, 1fr);
+  background: var(--page);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+.signin-left-panel {
+  position: relative;
+  padding: clamp(28px, 4vw, 52px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  border-right: 1px solid var(--line);
+  background:
+    radial-gradient(680px 420px at 15% 10%, rgba(121, 91, 244, 0.24), transparent 62%),
+    radial-gradient(560px 380px at 88% 85%, rgba(112, 165, 255, 0.16), transparent 64%),
+    linear-gradient(155deg, #131126 0%, #0d0c18 55%, #16112b 100%);
+  color: #f4f2fc;
+  overflow: hidden;
+}
+
+:root[data-theme="light"] .signin-left-panel {
+  background:
+    radial-gradient(680px 420px at 15% 10%, rgba(104, 76, 227, 0.15), transparent 62%),
+    radial-gradient(560px 380px at 88% 85%, rgba(53, 109, 213, 0.12), transparent 64%),
+    linear-gradient(155deg, #f3f0fc 0%, #ebe6fa 55%, #f7f5fd 100%);
+  color: #1d1b2a;
+}
+
+.signin-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(2px);
+}
+
+.signin-orb-one {
+  width: 320px;
+  height: 320px;
+  top: -110px;
+  right: -90px;
+  border: 1px solid rgba(156, 131, 255, 0.22);
+  background: radial-gradient(circle, rgba(156, 131, 255, 0.14), transparent 70%);
+}
+
+.signin-orb-two {
+  width: 240px;
+  height: 240px;
+  bottom: -70px;
+  left: -60px;
+  border: 1px solid rgba(112, 165, 255, 0.2);
+  background: radial-gradient(circle, rgba(112, 165, 255, 0.12), transparent 70%);
+}
+
+.signin-left-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.signin-tagline {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.78;
+}
+
+.signin-left-hero {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+}
+
+.signin-left-hero h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 730;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.signin-left-hero h1 span {
+  background: linear-gradient(120deg, #b69eff, #70a5ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="light"] .signin-left-hero h1 span {
+  background: linear-gradient(120deg, #684ce3, #356dd5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.signin-left-hero p {
+  margin: 0;
+  max-width: 520px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  opacity: 0.82;
+}
+
+.signin-role-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.signin-role-card {
+  position: relative;
+  text-align: left;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(235, 230, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+:root[data-theme="light"] .signin-role-card {
+  border-color: rgba(39, 31, 77, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.signin-role-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(156, 131, 255, 0.52);
+}
+
+.signin-role-card.active {
+  border-color: var(--accent);
+  background: linear-gradient(145deg, rgba(156, 131, 255, 0.2), rgba(112, 165, 255, 0.1));
+  box-shadow: 0 12px 32px rgba(121, 91, 244, 0.22);
+}
+
+.signin-role-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.signin-role-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.signin-role-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.signin-role-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(156, 131, 255, 0.18);
+  color: var(--accent);
+}
+
+.signin-role-card strong {
+  font-size: 13px;
+  font-weight: 680;
+}
+
+.signin-role-card small {
+  font-size: 11px;
+  line-height: 1.55;
+  opacity: 0.78;
+}
+
+.signin-left-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  opacity: 0.76;
+}
+
+.signin-right-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 52px);
+  background: var(--page);
+}
+
+.signin-form-card {
+  width: min(420px, 100%);
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.signin-role-context {
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: var(--accent-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.signin-role-context strong {
+  display: block;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.signin-role-context small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.signin-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.signin-password-wrap input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.signin-eye-btn {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.signin-eye-btn:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.signin-submit-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
+}
+
+.signin-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(121, 91, 244, 0.34);
+}
+
+.signin-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 980px) {
+  .signin-split-shell {
+    grid-template-columns: 1fr;
+  }
+  .signin-left-panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 640px) {
+  .signin-role-grid {
+    grid-template-columns: 1fr;
+  }
+  .signin-form-card {
+    padding: 20px;
+  }
+}
